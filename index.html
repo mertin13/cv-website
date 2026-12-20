@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 
 <html lang="en" data-qb-installed="true"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
-  <link href="https://unpkg.com/aos@2.3.4/dist/aos.css" rel="stylesheet">
+  
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Demir Uzun | CV</title>
@@ -13,9 +13,11 @@
 </head>
 
 <body>
+<div class="scroll-progress" aria-hidden="true"></div>
+<a class="skip-link" href="#content">Skip to content</a>
 
 <div class="controls">
-  <button onclick="toggleDark()"></button>
+  <button id="theme-toggle" onclick="toggleDark()" aria-label="Toggle dark mode" aria-pressed="false">◐</button>
   <button onclick="setLang(&#39;en&#39;)">EN</button>
   <button onclick="setLang(&#39;tr&#39;)">TR</button>
   <button onclick="setLang(&#39;fr&#39;)">FR</button>
@@ -30,15 +32,15 @@
     </p>
   </header>
 
-<main>
+<main id="content">
 
-<section data-aos="fade-up">
+<section>
 <h2 data-en="Profile" data-tr="Profil" data-fr="Profil">Profile</h2>
 
 <p data-en="I am a first-year medical student at Ankara Yıldırım Beyazıt University. My interests include medicine, biology, music and languages." data-tr="Ankara Yıldırım Beyazıt Üniversitesi Tıp Fakültesinde birinci sınıf öğrencisiyim. Tıp, biyoloji, müzik ve yabancı dillerle ilgileniyorum." data-fr="Je suis étudiant en première année de médecine à l’Université Ankara Yıldırım Beyazıt. Je m’intéresse à la médecine, à la biologie, à la musique et aux langues.">I am a first-year medical student at Ankara Yıldırım Beyazıt University. My interests include medicine, biology, music and languages.</p>
 </section>
 
-<section data-aos="fade-up">
+<section>
 <h2 data-en="Education" data-tr="Eğitim" data-fr="Formation">Education</h2>
 
 <p data-en="Ankara Yıldırım Beyazıt University — Faculty of Medicine, first year (2026–present)." data-tr="Ankara Yıldırım Beyazıt Üniversitesi — Tıp Fakültesi, Dönem 1 (2026–devam ediyor)." data-fr="Université Ankara Yıldırım Beyazıt — Faculté de médecine, première année (depuis 2026).">Ankara Yıldırım Beyazıt University — Faculty of Medicine, first year (2026–present).</p><p data-en="Previous studies — Edexcel International A Levels in Mathematics, Biology and Chemistry." data-tr="Önceki eğitim — Matematik, Biyoloji ve Kimya alanlarında Edexcel International A Level eğitimi." data-fr="Études antérieures — Edexcel International A Levels en mathématiques, biologie et chimie.">Previous studies — Edexcel International A Levels in Mathematics, Biology and Chemistry.</p>
@@ -50,7 +52,7 @@
       <p><strong>DELF French:</strong> B2 level</p>
 </section>
 
-<section data-aos="fade-up">
+<section>
 <h2 data-en="Languages" data-tr="Diller" data-fr="Langues">Languages</h2>
 
 <ul>
@@ -64,7 +66,7 @@
 </ul>
 </section>
 
-<section data-aos="fade-up">
+<section>
 <h2 data-en="Interests &amp; Achievements" data-tr="İlgi Alanları ve Başarılar" data-fr="Centres d’intérêt et réalisations">Interests &amp; Achievements</h2>
 
 <p data-en="Folk Dancing: Practiced from early childhood through high school, developing discipline, coordination, and teamwork." data-tr="Halk Dansları: Erken çocukluktan lise sonuna kadar aktif olarak çalışıldı; disiplin, koordinasyon ve takım çalışması becerileri geliştirildi." data-fr="Dans folklorique : pratiqué de la petite enfance jusqu’au lycée, développant discipline, coordination et esprit d’équipe.">Folk Dancing: Practiced from early childhood through high school, developing discipline, coordination, and teamwork.</p>
@@ -81,59 +83,34 @@
 <footer>
 <p data-en="© 2026 Demir Uzun" data-tr="© 2026 Demir Uzun" data-fr="© 2026 Demir Uzun">© 2026 Demir Uzun</p>
 </footer>
+<button id="back-top" aria-label="Back to top" hidden>↑</button>
+
+
+
+
+
+
+
+
+
 
 <script>
-let currentLang='en';
+const preferences={get(key){try{return localStorage.getItem(key)}catch{return null}},set(key,value){try{localStorage.setItem(key,value)}catch{}}};
+const motion=matchMedia('(prefers-reduced-motion: reduce)');
 function setLang(lang){
-  currentLang=lang;
-  document.querySelectorAll('[data-en]').forEach(el=>{
-    el.textContent = el.dataset[lang] || el.dataset.en;
-  });
+ if(!['en','tr','fr'].includes(lang))lang='en';
+ document.documentElement.lang=lang;
+ document.querySelectorAll('[data-en]').forEach(el=>el.textContent=el.dataset[lang]||el.dataset.en);
+ document.querySelectorAll('.controls button:not(#theme-toggle)').forEach(el=>el.setAttribute('aria-pressed',String(el.textContent.toLowerCase()===lang)));
+ const labels={en:['Toggle dark mode','Back to top','Skip to content'],tr:['Koyu temayı değiştir','Başa dön','İçeriğe geç'],fr:['Changer le thème sombre','Retour en haut','Aller au contenu']}[lang];
+ document.querySelector('#theme-toggle').setAttribute('aria-label',labels[0]);document.querySelector('#back-top').setAttribute('aria-label',labels[1]);document.querySelector('.skip-link').textContent=labels[2];preferences.set('cv-language',lang);
 }
-function toggleDark(){
-  document.body.classList.toggle('dark');
-}
-setLang('en');
+function toggleDark(){const dark=document.body.classList.toggle('dark');document.querySelector('#theme-toggle').setAttribute('aria-pressed',String(dark));preferences.set('cv-theme',dark?'dark':'light')}
+const savedTheme=preferences.get('cv-theme');const dark=savedTheme?savedTheme==='dark':matchMedia('(prefers-color-scheme: dark)').matches;
+document.body.classList.toggle('dark',dark);document.querySelector('#theme-toggle').setAttribute('aria-pressed',String(dark));setLang(preferences.get('cv-language')||'en');
+if('IntersectionObserver' in window&&!motion.matches){const observer=new IntersectionObserver(entries=>entries.forEach(entry=>{if(entry.isIntersecting){entry.target.classList.remove('pending');observer.unobserve(entry.target)}}),{threshold:0.08});document.querySelectorAll('main section').forEach(el=>{el.classList.add('pending');observer.observe(el)});motion.addEventListener('change',()=>{if(motion.matches){document.querySelectorAll('.pending').forEach(el=>el.classList.remove('pending'));observer.disconnect()}})}
+const topButton=document.querySelector('#back-top');let scheduled=false;
+function updateScroll(){const distance=document.documentElement.scrollHeight-innerHeight;document.querySelector('.scroll-progress').style.transform='scaleX('+(distance>0?Math.min(1,Math.max(0,scrollY/distance)):0)+')';topButton.hidden=scrollY<400;scheduled=false}
+addEventListener('scroll',()=>{if(!scheduled){scheduled=true;requestAnimationFrame(updateScroll)}},{passive:true});addEventListener('resize',updateScroll);addEventListener('load',updateScroll);updateScroll();topButton.addEventListener('click',()=>{scrollTo({top:0,behavior:motion.matches?'instant':'smooth'});document.querySelector('#theme-toggle').focus({preventScroll:true})});
 </script>
-<script>
-  const reveals = document.querySelectorAll(".reveal");
-
-  const observer = new IntersectionObserver(
-    entries => {
-      entries.forEach(entry => {
-
-        // Scroll DOWN → play animation
-        if (entry.isIntersecting && entry.boundingClientRect.top > 0) {
-          // Reset animation
-          entry.target.classList.remove("active");
-          void entry.target.offsetWidth; // force reflow
-          entry.target.classList.add("active");
-        }
-
-        // Scroll UP past the section → reset silently
-        if (!entry.isIntersecting && entry.boundingClientRect.top > window.innerHeight) {
-          entry.target.classList.remove("active");
-        }
-
-      });
-    },
-    {
-      threshold: 0.15
-    }
-  );
-
-  reveals.forEach(el => observer.observe(el));
-</script>
-
-<script src="https://unpkg.com/aos@2.3.4/dist/aos.js"></script>
-<script>
-  AOS.init({
-    once: false,   // replay
-    mirror: false  // no animation on scroll up
-  });
-</script>
-
-
-
-
 </body></html>
