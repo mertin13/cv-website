@@ -1,19 +1,33 @@
 name: IndexNow
 on:
-  workflow_run:
-    workflows: ["pages build and deployment"]
-    types: [completed]
+  push:
     branches: [main]
   workflow_dispatch:
 
-permissions: {}
+permissions:
+  actions: read
 
 jobs:
   notify:
-    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 12
     steps:
+      - name: Wait for Pages to publish this commit
+        if: github.event_name == 'push'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for attempt in {1..50}; do
+            result=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs?head_sha=$GITHUB_SHA&event=dynamic" \
+              --jq '.workflow_runs[] | select(.name == "pages build and deployment") | .conclusion // "waiting"' | head -1)
+            echo "Pages: ${result:-pending}"
+            case "$result" in
+              success) exit 0 ;;
+              failure|cancelled|timed_out) exit 1 ;;
+            esac
+            sleep 10
+          done
+          exit 1
       - name: Verify public key and submit homepage to Bing
         env:
           SITE: https://www.demiruzun.com/
