@@ -1,0 +1,38 @@
+name: IndexNow
+on:
+  workflow_run:
+    workflows: ["pages build and deployment"]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  notify:
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Verify public key and submit homepage to Bing
+        env:
+          SITE: https://www.demiruzun.com/
+          KEY: 4ecabfc9f01f4981a9379bfcc8d964b8
+        run: |
+          set -euo pipefail
+          for attempt in {1..12}; do
+            if [[ "$(curl -fsS --max-time 8 "$SITE$KEY.txt")" == "$KEY" ]]; then
+              echo "Public key verified"
+              status=$(curl -sS --max-time 30 -o response.txt -w '%{http_code}' \
+                --get https://www.bing.com/indexnow \
+                --data-urlencode "url=$SITE" --data-urlencode "key=$KEY")
+              echo "Bing IndexNow HTTP $status"
+              case "$status" in
+                200|202) exit 0 ;;
+                *) cat response.txt; exit 1 ;;
+              esac
+            fi
+            sleep 10
+          done
+          echo "Public key unavailable or mismatched"
+          exit 1
