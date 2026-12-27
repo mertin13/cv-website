@@ -28,7 +28,7 @@ jobs:
             sleep 10
           done
           exit 1
-      - name: Verify public key and submit homepage to Bing
+      - name: Verify public key and submit all three language pages to IndexNow
         env:
           SITE: https://www.demiruzun.com/
           KEY: 4ecabfc9f01f4981a9379bfcc8d964b8
@@ -37,10 +37,15 @@ jobs:
           for attempt in {1..12}; do
             if [[ "$(curl -fsS --max-time 8 "$SITE$KEY.txt")" == "$KEY" ]]; then
               echo "Public key verified"
+              for path in "" tr/ fr/; do
+                curl -fsS --max-time 15 "${SITE}${path}" >/dev/null
+              done
+              payload=$(jq -nc --arg site "$SITE" --arg key "$KEY" \
+                '{host:"www.demiruzun.com",key:$key,keyLocation:($site+$key+".txt"),urlList:[$site,($site+"tr/"),($site+"fr/")]}')
               status=$(curl -sS --max-time 30 -o response.txt -w '%{http_code}' \
-                --get https://www.bing.com/indexnow \
-                --data-urlencode "url=$SITE" --data-urlencode "key=$KEY")
-              echo "Bing IndexNow HTTP $status"
+                -H 'Content-Type: application/json; charset=utf-8' \
+                --data "$payload" https://api.indexnow.org/indexnow)
+              echo "IndexNow HTTP $status"
               case "$status" in
                 200|202) exit 0 ;;
                 *) cat response.txt; exit 1 ;;
