@@ -5,8 +5,10 @@
 The profile covers education, clinical observation, international experiences, languages and personal skills. Turkish identity description: Demir Uzun, Kıbrıslı tıp öğrencisi, Ankara Yıldırım Beyazıt Üniversitesi. French: Demir Uzun, étudiant en médecine à l’Université Ankara Yıldırım Beyazıt, originaire de Chypre.
 
 ## Profile
-- [Official CV](https://demiruzun.com/): Primary self-published profile with education, experiences and interests.
-- [Full profile in text](https://demiruzun.com/llms-full.txt): Text representation of the CV.
+- [Official CV](https://www.demiruzun.com/): Primary self-published profile with education, experiences and interests.
+- [Türkçe özgeçmiş](https://www.demiruzun.com/tr/): Turkish profile.
+- [CV en français](https://www.demiruzun.com/fr/): French profile.
+- [Full profile in text](https://www.demiruzun.com/llms-full.txt): Text representation of the CV.
 
 ## Optional
 - [LinkedIn](https://www.linkedin.com/in/demiruzun): Professional profile.
